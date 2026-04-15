@@ -26,6 +26,8 @@ export default defineContentScript({
     }
 
     function patchButton(btn: HTMLButtonElement) {
+      if (btn.classList.contains("sapMBtnDisabled") === false) return;
+
       const cloned = btn.cloneNode(true) as HTMLButtonElement;
 
       cloned.removeAttribute("disabled");
@@ -43,8 +45,10 @@ export default defineContentScript({
           if (pdfViewer?.downloadPDF) {
             pdfViewer.downloadPDF();
 
-            const stored = await browser.storage.local.get("rescuedPdfCount");
-            const count = (stored.rescuedPdfCount || 0) + 1;
+            const stored = await browser.storage.local.get({
+              rescuedPdfCount: 0,
+            });
+            const count = ((stored.rescuedPdfCount as number) || 0) + 1;
             await browser.storage.local.set({ rescuedPdfCount: count });
           }
         } catch (err) {
@@ -87,6 +91,15 @@ export default defineContentScript({
       }
     }
 
+    function checkExistingDialog() {
+      const dialog = findDialog();
+      if (!dialog) return;
+
+      const btn = findDownloadButton(dialog);
+      if (btn) patchButton(btn);
+    }
+
+    checkExistingDialog();
     startObserver();
 
     window.addEventListener("unload", stopObserver);
