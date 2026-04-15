@@ -1,30 +1,66 @@
 <script lang="ts" setup>
-import HelloWorld from '@/components/HelloWorld.vue';
+import { ref, onMounted } from "vue";
+
+const count = ref(0);
+const enabled = ref(true);
+const snackbar = ref(false);
+const snackbarText = ref("");
+
+onMounted(async () => {
+  const stored = await chrome.storage.local.get([
+    "rescuedPdfCount",
+    "extensionEnabled",
+  ]);
+  count.value = stored.rescuedPdfCount || 0;
+  enabled.value = stored.extensionEnabled ?? true;
+});
+
+async function toggle() {
+  enabled.value = !enabled.value;
+  await chrome.storage.local.set({ extensionEnabled: enabled.value });
+}
+
+chrome.runtime.onMessage.addListener((msg) => {
+  if (msg.type === "BUTTON_NOT_FOUND") {
+    snackbarText.value = "Download button not found in dialog";
+    snackbar.value = true;
+  }
+  if (msg.type === "PDF_DOWNLOADED") {
+    count.value++;
+  }
+});
 </script>
 
 <template>
-  <div>
-    <a href="https://wxt.dev" target="_blank">
-      <img src="/wxt.svg" class="logo" alt="WXT logo" />
-    </a>
-    <a href="https://vuejs.org/" target="_blank">
-      <img src="@/assets/vue.svg" class="logo vue" alt="Vue logo" />
-    </a>
-  </div>
-  <HelloWorld msg="WXT + Vue" />
+  <v-app>
+    <v-main>
+      <v-container>
+        <v-card class="mb-4" elevation="2">
+          <v-card-title class="text-h5">SAP PDF Rescuer</v-card-title>
+          <v-card-text>
+            <div class="text-h4 font-weight-bold">{{ count }}</div>
+            <div class="text-caption">Rescued PDFs</div>
+          </v-card-text>
+        </v-card>
+
+        <v-switch
+          v-model="enabled"
+          label="Extension Enabled"
+          color="primary"
+          hide-details
+          @update:model-value="toggle"
+        />
+      </v-container>
+    </v-main>
+
+    <v-snackbar v-model="snackbar" color="error" :timeout="3000">
+      {{ snackbarText }}
+    </v-snackbar>
+  </v-app>
 </template>
 
 <style scoped>
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #54bc4ae0);
-}
-.logo.vue:hover {
-  filter: drop-shadow(0 0 2em #42b883aa);
+.v-container {
+  width: 300px;
 }
 </style>
