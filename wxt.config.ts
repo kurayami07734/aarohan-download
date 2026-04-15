@@ -1,14 +1,14 @@
 import { defineConfig } from "wxt";
 import vuetify from "vite-plugin-vuetify";
+import { resolve } from "path";
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   modules: ["@wxt-dev/module-vue"],
 
   webExt: {
-    chromiumArgs: [
-      "--user-data-dir=.wxt/chrome-data",
-    ],
+    chromiumProfile: resolve(".wxt/chrome-data"),
+    keepProfileChanges: true,
     disabled: false,
   },
 
