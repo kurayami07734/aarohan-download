@@ -15,6 +15,7 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
+    "@mdi/font": "^7.4.47",
     "vue": "^3.5.29",
     "vuetify": "^4.0.5"
   },
