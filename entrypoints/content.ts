@@ -6,7 +6,7 @@ export default defineContentScript({
 
     function findDialog(): Element | null {
       const dialogs = document.querySelectorAll(".sapMDialogOpen");
-      return dialogs.length > 0 ? dialogs[0] as Element : null;
+      return dialogs.length > 0 ? (dialogs[0] as Element) : null;
     }
 
     function findDownloadButton(dialog: Element): HTMLButtonElement | null {
@@ -43,9 +43,9 @@ export default defineContentScript({
           if (pdfViewer?.downloadPDF) {
             pdfViewer.downloadPDF();
 
-            const stored = await chrome.storage.local.get("rescuedPdfCount");
+            const stored = await browser.storage.local.get("rescuedPdfCount");
             const count = (stored.rescuedPdfCount || 0) + 1;
-            await chrome.storage.local.set({ rescuedPdfCount: count });
+            await browser.storage.local.set({ rescuedPdfCount: count });
           }
         } catch (err) {
           console.error("PDF download failed:", err);
@@ -63,7 +63,7 @@ export default defineContentScript({
       if (btn) {
         patchButton(btn);
       } else {
-        chrome.runtime.sendMessage({ type: "BUTTON_NOT_FOUND" });
+        browser.runtime.sendMessage({ type: "BUTTON_NOT_FOUND" });
       }
     }
 
