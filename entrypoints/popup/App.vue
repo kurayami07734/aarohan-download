@@ -7,20 +7,20 @@ const snackbar = ref(false);
 const snackbarText = ref("");
 
 onMounted(async () => {
-  const stored = await chrome.storage.local.get([
+  const stored = await browser.storage.local.get([
     "rescuedPdfCount",
     "extensionEnabled",
   ]);
-  count.value = stored.rescuedPdfCount || 0;
-  enabled.value = stored.extensionEnabled ?? true;
+  count.value = (stored.rescuedPdfCount || 0) as number;
+  enabled.value = (stored.extensionEnabled ?? true) as boolean;
 });
 
 async function toggle() {
   enabled.value = !enabled.value;
-  await chrome.storage.local.set({ extensionEnabled: enabled.value });
+  await browser.storage.local.set({ extensionEnabled: enabled.value });
 }
 
-chrome.runtime.onMessage.addListener((msg) => {
+browser.runtime.onMessage.addListener((msg) => {
   if (msg.type === "BUTTON_NOT_FOUND") {
     snackbarText.value = "Download button not found in dialog";
     snackbar.value = true;
@@ -58,9 +58,3 @@ chrome.runtime.onMessage.addListener((msg) => {
     </v-snackbar>
   </v-app>
 </template>
-
-<style scoped>
-.v-container {
-  width: 300px;
-}
-</style>
